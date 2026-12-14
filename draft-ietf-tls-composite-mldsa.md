@@ -61,18 +61,12 @@ informative:
    title: "FIPS-204: Module-Lattice-Based Digital Signature Standard"
    target: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf
    date: false
- CHROME-P256:
-   title: "Keeping HTTPS connections safe in Chrome"
-   target: https://blog.google/security/keeping-https-connections-safe-in-chrome/
-   author:
-     - org: Google
-   date: 2026-12-03
- BSI2021:
-   title: "Quantum-safe cryptography - fundamentals, current developments and recommendations"
-   target: https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/Brochure/quantum-safe-cryptography.pdf
+ BSI-TR-02102-1:
+   title: "Cryptographic Mechanisms: Recommendations and Key Lengths, BSI TR-02102-1, Version 2026-01"
+   target: https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-1.html
    author:
      - org: "Federal Office for Information Security (BSI)"
-   date: May 2022
+   date: 2026-01-23
 
 --- abstract
 
@@ -90,7 +84,7 @@ Cautious implementers may opt to combine cryptographic algorithms in such a way 
 
 One practical way to implement a hybrid signature scheme is through a composite signature algorithm. In this approach, the composite signature consists of two signature components, each produced by a different signature algorithm. A composite key is treated as a single key that performs a single cryptographic operation such as key generation, signing and verification by using its internal sequence of component keys as if they form a single key.
 
-Certain jurisdictions are already recommending or mandating that PQC lattice schemes be used exclusively within a PQ/T hybrid framework. The use of composite schemes provides a straightforward implementation of hybrid solutions compatible with (and advocated by) some governments and cybersecurity agencies {{BSI2021}}.
+Certain jurisdictions are already recommending or mandating that PQC lattice schemes be used exclusively within a PQ/T hybrid framework. The use of composite schemes provides a straightforward implementation of hybrid solutions compatible with (and advocated by) some governments and cybersecurity agencies (for example, Section 5.3.4 of {{BSI-TR-02102-1}}).
 
 ML-DSA {{FIPS204}} is a post-quantum signature scheme standardised by NIST. It is a module-lattice based scheme.
 
@@ -243,10 +237,6 @@ Continuing to accept traditional authentication once CRQCs are available exposes
 While broader deployment of composite or post-quantum certificates will reduce this exposure, clients remain vulnerable unless stricter authentication continuity policies are enforced. A coordinated “flag day” in which all traditional-only certificates are simultaneously phased out is unlikely due to real-world deployment constraints. {{?I-D.sheffer-tls-pq-hsts}} addresses this deployment challenge by allowing a server to signal that clients require post-quantum authentication on subsequent connections, preventing fallback to traditional-only authentication.
 
 The same concern applies in the other direction. A relying party that accepts both a composite ML-DSA scheme and the corresponding stand-alone ML-DSA scheme can be downgraded to stand-alone ML-DSA if ML-DSA is broken, defeating the composite's protection. This downgrade would be harmless only if ML-DSA were fully trusted on its own, but composite authentication is used precisely because it is not. Preventing downgrade is a matter of relying-party policy: not accepting stand-alone ML-DSA where the composite's protection is required.
-
-## Composites Using P-256
-
-At the time of writing, Chrome has announced that from March 15, 2027 it will stop trusting Web PKI certificates that chain to a CA key using ECDSA P-256 {{CHROME-P256}}. The announcement does not identify a weakness in P-256. A deployment that avoids P-256 can use the composites that use P-384, Ed25519, Ed448, or RSA-PSS.
 
 # IANA Considerations
 
