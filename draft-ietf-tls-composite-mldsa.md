@@ -67,12 +67,12 @@ informative:
    author:
      - org: Google
    date: 2026-12-03
- BSI-TR-02102-1:
-   title: "Cryptographic Mechanisms: Recommendations and Key Lengths, BSI TR-02102-1, Version 2026-01"
-   target: https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-1.html
+ BSI2021:
+   title: "Quantum-safe cryptography - fundamentals, current developments and recommendations"
+   target: https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/Brochure/quantum-safe-cryptography.pdf
    author:
      - org: "Federal Office for Information Security (BSI)"
-   date: 2026-01-23
+   date: May 2022
 
 --- abstract
 
@@ -90,7 +90,7 @@ Cautious implementers may opt to combine cryptographic algorithms in such a way 
 
 One practical way to implement a hybrid signature scheme is through a composite signature algorithm. In this approach, the composite signature consists of two signature components, each produced by a different signature algorithm. A composite key is treated as a single key that performs a single cryptographic operation such as key generation, signing and verification by using its internal sequence of component keys as if they form a single key.
 
-Certain jurisdictions are already recommending or mandating that PQC lattice schemes be used exclusively within a PQ/T hybrid framework. The use of composite schemes provides a straightforward implementation of hybrid solutions compatible with (and advocated by) some governments and cybersecurity agencies (for example, Section 5.3.4 of {{BSI-TR-02102-1}}).
+Certain jurisdictions are already recommending or mandating that PQC lattice schemes be used exclusively within a PQ/T hybrid framework. The use of composite schemes provides a straightforward implementation of hybrid solutions compatible with (and advocated by) some governments and cybersecurity agencies {{BSI2021}}.
 
 ML-DSA {{FIPS204}} is a post-quantum signature scheme standardised by NIST. It is a module-lattice based scheme.
 
