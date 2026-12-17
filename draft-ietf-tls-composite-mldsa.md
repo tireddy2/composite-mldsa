@@ -50,9 +50,9 @@ author:
     email: "daniel.vangeest@cryptonext-security.com"
 
 normative:
- RFC8446:
- TLSIANA: I-D.ietf-tls-rfc8447bis
- I-D.ietf-lamps-pq-composite-sigs:
+ RFC9846:
+ RFC9847:
+ RFC10073:
 informative:
  RFC5246:
  RFC8017:
@@ -61,12 +61,12 @@ informative:
    title: "FIPS-204: Module-Lattice-Based Digital Signature Standard"
    target: https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.204.pdf
    date: false
- BSI2021:
-   title: "Quantum-safe cryptography - fundamentals, current developments and recommendations"
-   target: https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/Brochure/quantum-safe-cryptography.pdf
+ BSI-TR-02102-1:
+   title: "Cryptographic Mechanisms: Recommendations and Key Lengths, BSI TR-02102-1, Version 2026-01"
+   target: https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-1.html
    author:
      - org: "Federal Office for Information Security (BSI)"
-   date: October 2021
+   date: 2026-01-23
 
 --- abstract
 
@@ -84,7 +84,7 @@ Cautious implementers may opt to combine cryptographic algorithms in such a way 
 
 One practical way to implement a hybrid signature scheme is through a composite signature algorithm. In this approach, the composite signature consists of two signature components, each produced by a different signature algorithm. A composite key is treated as a single key that performs a single cryptographic operation such as key generation, signing and verification by using its internal sequence of component keys as if they form a single key.
 
-Certain jurisdictions are already recommending or mandating that PQC lattice schemes be used exclusively within a PQ/T hybrid framework. The use of composite schemes provides a straightforward implementation of hybrid solutions compatible with (and advocated by) some governments and cybersecurity agencies {{BSI2021}}.
+Certain jurisdictions are already recommending or mandating that PQC lattice schemes be used exclusively within a PQ/T hybrid framework. The use of composite schemes provides a straightforward implementation of hybrid solutions compatible with (and advocated by) some governments and cybersecurity agencies (for example, Section 5.3.4 of {{BSI-TR-02102-1}}).
 
 ML-DSA {{FIPS204}} is a post-quantum signature scheme standardised by NIST. It is a module-lattice based scheme.
 
@@ -104,11 +104,11 @@ This document is consistent with the terminology defined in {{RFC9794}}. It defi
 >      incorporates multiple component cryptographic elements of the same
 >      type in a multi-algorithm scheme.
 
-In this document, “composite ML-DSA” refers to a composite ML-DSA signature scheme as defined in {{I-D.ietf-lamps-pq-composite-sigs}}.
+In this document, “composite ML-DSA” refers to a composite ML-DSA signature scheme as defined in {{RFC10073}}.
 
 # ML-DSA SignatureSchemes
 
-As defined in {{RFC8446}}, the SignatureScheme namespace is used for
+As defined in {{RFC9846}}, the SignatureScheme namespace is used for
 the negotiation of signature schemes for authentication via the
 "signature_algorithms" and "signature_algorithms_cert" extensions.
 This document adds new SignatureScheme values for composite ML-DSA as follows.
@@ -117,28 +117,28 @@ This document adds new SignatureScheme values for composite ML-DSA as follows.
 
 enum {
   /* ECDSA-based Composite */
-  mldsa44_ecdsa_secp256r1_sha256 (TBD1),
-  mldsa65_ecdsa_secp256r1_sha512 (TBD2),
-  mldsa65_ecdsa_secp384r1_sha512 (TBD3),
-  mldsa87_ecdsa_secp384r1_sha512 (TBD4),
-  mldsa87_ecdsa_secp521r1_sha512 (TBD5),
+  mldsa44_ecdsa_secp256r1_sha256 (0x0A04),
+  mldsa65_ecdsa_secp256r1_sha512 (0x0A05),
+  mldsa65_ecdsa_secp384r1_sha512 (0x0A06),
+  mldsa87_ecdsa_secp384r1_sha512 (0x0A07),
+  mldsa87_ecdsa_secp521r1_sha512 (0x0A08),
 
   /* EdDSA-based Composite */
-  mldsa44_ed25519_sha512 (TBD6),
-  mldsa65_ed25519_sha512 (TBD7),
-  mldsa87_ed448_shake256 (TBD8),
+  mldsa44_ed25519_sha512 (0x0A09),
+  mldsa65_ed25519_sha512 (0x0A0A),
+  mldsa87_ed448_shake256 (0x0A0B),
 
   /* RSA-PKCS1-based Composite (for signature_algorithms_cert ONLY) */
-  mldsa44_rsa2048_pkcs15_sha256 (TBD9),
-  mldsa65_rsa3072_pkcs15_sha512 (TBD10),
-  mldsa65_rsa4096_pkcs15_sha512 (TBD11),
+  mldsa44_rsa2048_pkcs15_sha256 (0x0A0C),
+  mldsa65_rsa3072_pkcs15_sha512 (0x0A0D),
+  mldsa65_rsa4096_pkcs15_sha512 (0x0A0E),
 
   /* RSA-PSS-based Composite */
-  mldsa44_rsa2048_pss_sha256 (TBD12),
-  mldsa65_rsa3072_pss_sha512 (TBD13),
-  mldsa87_rsa3072_pss_sha512 (TBD14),
-  mldsa65_rsa4096_pss_sha512 (TBD15),
-  mldsa87_rsa4096_pss_sha512 (TBD16)
+  mldsa44_rsa2048_pss_sha256 (0x0A0F),
+  mldsa65_rsa3072_pss_sha512 (0x0A10),
+  mldsa87_rsa3072_pss_sha512 (0x0A11),
+  mldsa65_rsa4096_pss_sha512 (0x0A12),
+  mldsa87_rsa4096_pss_sha512 (0x0A13)
 
 } SignatureScheme;
 
@@ -146,36 +146,36 @@ enum {
 
 Composite ML-DSA is treated as an opaque signature algorithm by TLS,
 similar to Ed25519 and Ed448, which use the pure (non-prehashed) forms
-specified in TLS 1.3 as "PureEdDSA" algorithms ({{Section 4.2.3 of RFC8446}}).
-The SignatureScheme names defined in this document (for example, `mldsa44_ecdsa_secp256r1_sha256`)  mirror the algorithm names in {{I-D.ietf-lamps-pq-composite-sigs}} (for example, `id-MLDSA44-ECDSA-P256-SHA256`).
+specified in TLS 1.3 as "PureEdDSA" algorithms ({{Section 4.3.3 of RFC9846}}).
+The SignatureScheme names defined in this document (for example, `mldsa44_ecdsa_secp256r1_sha256`)  mirror the algorithm names in {{RFC10073}} (for example, `id-MLDSA44-ECDSA-P256-SHA256`).
 TLS implementors do not need to be aware of these internal details; for a full description of the composite algorithm construction, see Sections 3.2 and 3.3 of
-{{I-D.ietf-lamps-pq-composite-sigs}}.
+{{RFC10073}}.
 
 SignatureScheme names are used only as identifiers for negotiation and registry purposes and do not imply TLS-level processing semantics.
 
-In composite ML-DSA schemes, the SignatureScheme name encodes the PQC component (for example, `mldsa44`), the traditional signature algorithm and curve (for example, `ecdsa_secp256r1`), and the internal prehash function (for example, `sha256`) used by the Composite ML-DSA algorithm prior to generating the individual component signatures, as defined in {{I-D.ietf-lamps-pq-composite-sigs}}. This identification is for algorithm selection and interoperability purposes only and does not imply any TLS-level
+In composite ML-DSA schemes, the SignatureScheme name encodes the PQC component (for example, `mldsa44`), the traditional signature algorithm and curve (for example, `ecdsa_secp256r1`), and the internal prehash function (for example, `sha256`) used by the Composite ML-DSA algorithm prior to generating the individual component signatures, as defined in {{RFC10073}}. This identification is for algorithm selection and interoperability purposes only and does not imply any TLS-level
 processing of the traditional component.
 
 The explicit RSA key size (for example, RSA2048, RSA3072, or RSA4096) is included in the SignatureScheme name solely to uniquely identify the composite algorithm and to align with the composite algorithm definitions
-in {{I-D.ietf-lamps-pq-composite-sigs}}.
+in {{RFC10073}}.
 
-Each entry specifies a unique combination of an ML-DSA parameter set (ML-DSA-44, ML-DSA-65, or ML-DSA-87, as defined in {{FIPS204}}) and a traditional signature algorithm. The mldsa* identifiers refer to the pure ML-DSA variants and MUST NOT be confused with prehashed variants (for example, HashML-DSA-44).
+Each entry specifies a unique combination of an ML-DSA parameter set (ML-DSA-44, ML-DSA-65, or ML-DSA-87, as defined in {{FIPS204}}) and a traditional signature algorithm. The mldsa* identifiers refer to the pure ML-DSA variants, not the prehashed variants (for example, HashML-DSA-44).
 
-{{Sections 3.2 and 3.3 of I-D.ietf-lamps-pq-composite-sigs}} define a context string parameter for signing and verification using Composite ML-DSA. When Composite ML-DSA signature algorithms are used in TLS, both
-signing and verification MUST use an empty context string. TLS already provides protocol-level domain separation by signing a protocol-specific context string together with the handshake transcript ({{Section 4.4.3 of RFC8446}}).
+{{Sections 3.2 and 3.3 of RFC10073}} define a context string parameter for signing and verification using Composite ML-DSA. When Composite ML-DSA signature algorithms are used in TLS, the
+context string MUST be empty. TLS already provides protocol-level domain separation by signing a protocol-specific context string together with the handshake transcript ({{Section 4.5.2 of RFC9846}}).
 
-When a composite ML-DSA signature scheme defined in this document is negotiated, the TLS 1.3 CertificateVerify signing input constructed as specified in {{Section 4.4.3 of RFC8446}} is signed using the negotiated composite ML-DSA SignatureScheme, as specified in {{I-D.ietf-lamps-pq-composite-sigs}}.
+When a composite ML-DSA signature scheme defined in this document is negotiated, the TLS 1.3 CertificateVerify signing input constructed as specified in {{Section 4.5.2 of RFC9846}} is signed using the negotiated composite ML-DSA SignatureScheme, as specified in {{RFC10073}}.
 
-Upon receipt of the CertificateVerify message, the peer MUST verify the signature over the locally constructed signing input using the negotiated composite ML-DSA SignatureScheme, in accordance with {{I-D.ietf-lamps-pq-composite-sigs}}.
+Upon receipt of the CertificateVerify message, the peer MUST verify the signature over the locally constructed signing input using the negotiated composite ML-DSA SignatureScheme, in accordance with {{RFC10073}}.
 
-When a composite ML-DSA SignatureScheme is negotiated, the end-entity certificate presented in the TLS handshake MUST contain a public key compatible with that SignatureScheme, as specified in {{I-D.ietf-lamps-pq-composite-sigs}}.
+When a composite ML-DSA SignatureScheme is negotiated, the end-entity certificate presented in the TLS handshake MUST contain a public key compatible with that SignatureScheme, as specified in {{RFC10073}}.
 
 The schemes defined in this document MUST NOT be used in TLS 1.2 {{RFC5246}}. A peer that receives ServerKeyExchange or CertificateVerify message in a TLS 1.2 connection with schemes defined in this document MUST abort the connection with an illegal_parameter alert.
 
 # Signature Algorithm Restrictions
 
 TLS 1.3 removed support for RSASSA-PKCS1-v1_5 {{RFC8017}} in CertificateVerify messages, opting for RSASSA-PSS instead. Similarly, this document restricts the use of the composite signature algorithms mldsa44_rsa2048_pkcs15_sha256, mldsa65_rsa3072_pkcs15_sha512, and mldsa65_rsa4096_pkcs15_sha512 algorithms, defined
-in {{I-D.ietf-lamps-pq-composite-sigs}}, to the "signature_algorithms_cert" extension. These composite signature algorithms MUST NOT be used with the "signature_algorithms" extension. These values refer solely to signatures which appear in certificates (see {{Section 4.4.2.2 of RFC8446}}) and are not defined for use in signed TLS handshake messages.
+in {{RFC10073}}, to the "signature_algorithms_cert" extension. These composite signature algorithms MUST NOT be used with the "signature_algorithms" extension. These values refer solely to signatures which appear in certificates (see {{Section 4.5.1.2 of RFC9846}}) and are not defined for use in signed TLS handshake messages.
 
 A peer that receives a CertificateVerify message indicating the use of the RSASSA-PKCS1-v1_5 algorithm as one of the component signature algorithms MUST terminate the connection with a fatal illegal_parameter alert.
 
@@ -183,19 +183,21 @@ A peer that receives a CertificateVerify message indicating the use of the RSASS
 
 The composite signatures specified in the document are a restricted set of cryptographic pairs, chosen from the intersection of two sources:
 
-* The composite algorithm combinations as recommended in {{I-D.ietf-lamps-pq-composite-sigs}}, which specify both PQC and traditional signature algorithms.
+* The composite algorithm combinations defined in {{RFC10073}}, which specify both PQC and traditional signature algorithms.
 * The recommended traditional signature algorithms listed in TLS 1.3.
 
-By limiting algorithm combinations to those defined in both {{I-D.ietf-lamps-pq-composite-sigs}} and TLS 1.3, this specification ensures that each pair meets established security standards for composite signatures in a post-quantum context, as described in {{I-D.ietf-lamps-pq-composite-sigs}}.
+By limiting algorithm combinations to those defined in both {{RFC10073}} and TLS 1.3, this specification ensures that each pair meets established security standards for composite signatures in a post-quantum context, as described in {{RFC10073}}.
 
 This conservative approach reduces the risk of selecting unsafe or incompatible configurations, promoting security by requiring only trusted and well-vetted pairs. Future updates to this specification may introduce additional algorithm pairs as standards evolve, subject to similar vetting and inclusion criteria.
+
+{{Section 10.4 of RFC10073}} provides guidance for limiting the number of composite algorithms an implementation supports.
 
 
 ## Mapping TLS SignatureSchemes to Composite ML-DSA
 
 The following table provides a mapping between the TLS `SignatureScheme`
 identifiers defined in this document and the corresponding composite
-algorithm identifiers defined in {{I-D.ietf-lamps-pq-composite-sigs}}.
+algorithm identifiers defined in {{RFC10073}}.
 
 | TLS SignatureScheme             | Composite ML-DSA Algorithm Name          |
 |--------------------------------|-------------------------------------------|
@@ -219,45 +221,47 @@ algorithm identifiers defined in {{I-D.ietf-lamps-pq-composite-sigs}}.
 
 # Security Considerations
 
-The security considerations discussed in Section 11 of {{I-D.ietf-lamps-pq-composite-sigs}} need
+The security considerations discussed in {{Section 9 of RFC10073}} need
 to be taken into account.
+
+Component keys of a composite key MUST NOT be reused in single-algorithm contexts or in other composite keys ({{Sections 3.1 and 9.3 of RFC10073}}).
 
 Traditional signature algorithms such as ECDSA, Ed25519, and Ed448 provide existential unforgeability under chosen-message attack (EUF-CMA), which is sufficient for TLS authentication. When used as the traditional component in a composite construction with ML-DSA, these algorithms contribute to defense-in-depth during the transition to post-quantum cryptography, maintaining TLS authentication security as long as at least one component algorithm remains secure.
 
-However, a composite signature is strongly unforgeable (SUF-CMA) only if every one of its component signature algorithms is. Ed25519 and Ed448 are strongly unforgeable, but ECDSA is not. The composite schemes that use ECDSA therefore do not provide SUF-CMA even today. Once CRQCs are available, the traditional component algorithms used in this document are no longer secure, so none of the composite schemes, other than those that use RSA-PKCS#1 v1.5, will provide SUF-CMA. This exception arises because for a given key and message the PKCS#1 v1.5 signature is unique. This does not impact TLS, which requires only EUF-CMA security from its signature schemes. This is sufficient because the handshake transcript signed in each TLS connection is unique. Impersonating a server or client therefore requires forging a signature over the transcript of a new connection, which is exactly what EUF-CMA prevents. Losing SUF-CMA only lets an attacker produce a different valid signature over a transcript that has already been signed. Such a signature cannot be reused in another connection and so provides no advantage in TLS.
+{{Section 1.3 of RFC10073}} states that Composite ML-DSA is NOT RECOMMENDED for applications where EUF-CMA has not been shown to be acceptable. TLS 1.3 server and client authentication requires only EUF-CMA security of the signature scheme. Each CertificateVerify signs a transcript unique to the connection, and the peer verifies that signature once, during the handshake. A second valid signature over an already signed transcript cannot authenticate any other TLS connection.
 
 Composite ML-DSA therefore need not be discontinued immediately once CRQCs arrive; deployments can migrate to pure post-quantum authentication in a planned, phased manner rather than as an emergency, as discussed in {{?I-D.ietf-uta-pqc-app}}.
 
-This exposure applies to both peers. A client that accepts server authentication using a traditional certificate, or a server that accepts client authentication using a traditional certificate, remains vulnerable even if it also supports composite or post-quantum authentication. Once CRQCs are available, an attacker can derive the private key corresponding to the traditional public key in the peer's certificate and impersonate that peer. For example, an attacker can become an on-path attacker, such as by spoofing DNS responses, and authenticate using the compromised key. No certificate forgery is required. The same applies to any traditional signature in the certification path: an attacker that derives a CA's private key can issue certificates for any name, including for a server that has already migrated to a composite certificate if a traditional CA is still trusted by the client.
+Continuing to accept traditional authentication once CRQCs are available exposes both peers. A client that accepts server authentication using a traditional certificate, or a server that accepts client authentication using a traditional certificate, remains vulnerable even if it also supports composite or post-quantum authentication. Once CRQCs are available, an attacker can derive the private key corresponding to the traditional public key in the peer's certificate and impersonate that peer. For example, an attacker can become an on-path attacker, such as by spoofing DNS responses, and authenticate using the compromised key. No certificate forgery is required. The same applies to any traditional signature in the certification path: an attacker that derives a CA's private key can issue certificates for any name, including for a server that has already migrated to a composite certificate if a traditional CA is still trusted by the client.
 
-While broader deployment of composite or post-quantum certificates will reduce this exposure, clients remain vulnerable unless stricter authentication continuity policies are enforced. A coordinated “flag day” in which all traditional-only certificates are simultaneously phased out is unlikely due to real-world deployment constraints. The continuity mechanism defined in {{?I-D.sheffer-tls-pqc-continuity}} addresses this deployment challenge by allowing clients to cache and enforce a server’s support for post-quantum or composite authentication, thereby preventing fallback to traditional-only authentication in subsequent connections.
+While broader deployment of composite or post-quantum certificates will reduce this exposure, clients remain vulnerable unless stricter authentication continuity policies are enforced. A coordinated “flag day” in which all traditional-only certificates are simultaneously phased out is unlikely due to real-world deployment constraints. {{?I-D.sheffer-tls-pq-hsts}} addresses this deployment challenge by allowing a server to signal that clients require post-quantum authentication on subsequent connections, preventing fallback to traditional-only authentication.
 
 The same concern applies in the other direction. A relying party that accepts both a composite ML-DSA scheme and the corresponding stand-alone ML-DSA scheme can be downgraded to stand-alone ML-DSA if ML-DSA is broken, defeating the composite's protection. This downgrade would be harmless only if ML-DSA were fully trusted on its own, but composite authentication is used precisely because it is not. Preventing downgrade is a matter of relying-party policy: not accepting stand-alone ML-DSA where the composite's protection is required.
 
 # IANA Considerations
 
 This document requests new entries to the TLS SignatureScheme registry,
-according to the procedures in {{Section 6 of TLSIANA}}.
+according to the procedures in {{Section 13 of RFC9847}}.
 
 
 | Value  | Description                              | Recommended | Reference      |
 |--------|------------------------------------------|-------------|----------------|
-| TBD1   | mldsa44_ecdsa_secp256r1_sha256           | N           | This document. |
-| TBD2   | mldsa65_ecdsa_secp256r1_sha512           | N           | This document. |
-| TBD3   | mldsa65_ecdsa_secp384r1_sha512           | N           | This document. |
-| TBD4   | mldsa87_ecdsa_secp384r1_sha512           | N           | This document. |
-| TBD5   | mldsa87_ecdsa_secp521r1_sha512           | N           | This document. |
-| TBD6   | mldsa44_ed25519_sha512                   | N           | This document. |
-| TBD7   | mldsa65_ed25519_sha512                   | N           | This document. |
-| TBD8   | mldsa87_ed448_shake256                   | N           | This document. |
-| TBD9   | mldsa44_rsa2048_pkcs15_sha256            | N           | This document. |
-| TBD10  | mldsa65_rsa3072_pkcs15_sha512            | N           | This document. |
-| TBD11  | mldsa65_rsa4096_pkcs15_sha512            | N           | This document. |
-| TBD12  | mldsa44_rsa2048_pss_sha256               | N           | This document. |
-| TBD13  | mldsa65_rsa3072_pss_sha512               | N           | This document. |
-| TBD14  | mldsa87_rsa3072_pss_sha512               | N           | This document. |
-| TBD15  | mldsa65_rsa4096_pss_sha512               | N           | This document. |
-| TBD16  | mldsa87_rsa4096_pss_sha512               | N           | This document. |
+| 0x0A04 | mldsa44_ecdsa_secp256r1_sha256           | N           | This document. |
+| 0x0A05 | mldsa65_ecdsa_secp256r1_sha512           | N           | This document. |
+| 0x0A06 | mldsa65_ecdsa_secp384r1_sha512           | N           | This document. |
+| 0x0A07 | mldsa87_ecdsa_secp384r1_sha512           | N           | This document. |
+| 0x0A08 | mldsa87_ecdsa_secp521r1_sha512           | N           | This document. |
+| 0x0A09 | mldsa44_ed25519_sha512                   | N           | This document. |
+| 0x0A0A | mldsa65_ed25519_sha512                   | N           | This document. |
+| 0x0A0B | mldsa87_ed448_shake256                   | N           | This document. |
+| 0x0A0C | mldsa44_rsa2048_pkcs15_sha256            | N           | This document. |
+| 0x0A0D | mldsa65_rsa3072_pkcs15_sha512            | N           | This document. |
+| 0x0A0E | mldsa65_rsa4096_pkcs15_sha512            | N           | This document. |
+| 0x0A0F | mldsa44_rsa2048_pss_sha256               | N           | This document. |
+| 0x0A10 | mldsa65_rsa3072_pss_sha512               | N           | This document. |
+| 0x0A11 | mldsa87_rsa3072_pss_sha512               | N           | This document. |
+| 0x0A12 | mldsa65_rsa4096_pss_sha512               | N           | This document. |
+| 0x0A13 | mldsa87_rsa4096_pss_sha512               | N           | This document. |
 
 ## Restricting Composite Signature Algorithms to the signature_algorithms_cert Extension
 
@@ -270,7 +274,7 @@ IANA is requested to add a footnote indicating that the mldsa44_rsa2048_pkcs15_s
 
 While it might appear sufficient to allocate SignatureScheme code points for composite ML-DSA without a dedicated TLS specification, doing so would leave critical TLS-specific decisions unresolved and risk interoperability failures:
 
-- {{I-D.ietf-lamps-pq-composite-sigs}} defines a context string parameter for signing and verification without mandating an empty string for TLS use; implementations could make different choices, causing signature verification failures.
+- {{RFC10073}} defines a context string parameter for signing and verification without mandating an empty string for TLS use; implementations could make different choices, causing signature verification failures.
 - RSASSA-PKCS1-v1_5-based composite schemes must be restricted to the `signature_algorithms_cert` extension and must not appear in CertificateVerify messages; this restriction cannot be inferred from code point registration alone.
 - Composite ML-DSA must not be used in TLS 1.2.
 - The LAMPS draft defines a larger set of composite combinations; a TLS specification is needed to define the restricted subset compatible with TLS 1.3.
@@ -285,4 +289,4 @@ Furthermore, the cryptographic library implementing composite ML-DSA can be shar
 # Acknowledgments
 {:numbered="false"}
 
-Thanks to Bas Westerbaan, Alicja Kario, Ilari Liusvaara, Dan Wing, Yaron Sheffer, Samuel Lee, Eric Rescorla, and Sean Turner for the discussion and comments.
+Thanks to Bas Westerbaan, Alicja Kario, Ilari Liusvaara, Dan Wing, Yaron Sheffer, Samuel Lee, Eric Rescorla, Sean Turner, Martin Thomson, John Mattsson, Viktor Dukhovni, Muhammad Usama Sardar, Simon Josefsson, and Thomas Bellebaum for the discussion and comments.
