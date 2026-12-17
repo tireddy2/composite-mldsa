@@ -238,19 +238,6 @@ While broader deployment of composite or post-quantum certificates will reduce t
 
 The same concern applies in the other direction. A relying party that accepts both a composite ML-DSA scheme and the corresponding stand-alone ML-DSA scheme can be downgraded to stand-alone ML-DSA if ML-DSA is broken, defeating the composite's protection. This downgrade would be harmless only if ML-DSA were fully trusted on its own, but composite authentication is used precisely because it is not. Preventing downgrade is a matter of relying-party policy: not accepting stand-alone ML-DSA where the composite's protection is required.
 
-## Deprecation of a Traditional Component
-
-At the time of writing, concerns have been raised about the long-term
-security of 256-bit elliptic curves, although no practical attack has
-been published.
-
-If a traditional algorithm used by a SignatureScheme in this document
-is deprecated, that SignatureScheme can be marked Recommended = "D"
-using the procedure in {{Section 3 of RFC9847}}. Deployments that
-require a traditional component with a higher security level can use
-the composites with P-384, P-521, Ed448, or RSA-PSS with 3072-bit or
-larger keys.
-
 # IANA Considerations
 
 This document requests new entries to the TLS SignatureScheme registry,
