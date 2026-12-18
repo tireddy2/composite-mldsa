@@ -219,18 +219,23 @@ algorithm identifiers defined in {{RFC10073}}.
 | mldsa65_rsa4096_pkcs15_sha512   | id-MLDSA65-RSA4096-PKCS15-SHA512         |
 
 
+# Operational Considerations
+
+Composite ML-DSA need not be discontinued immediately once
+Cryptographically Relevant Quantum Computers (CRQCs) arrive; deployments can migrate to pure post-quantum authentication
+in a planned, phased manner rather than as an emergency, as discussed
+in {{?I-D.ietf-uta-pqc-app}}.
+
 # Security Considerations
 
-The security considerations discussed in {{Section 9 of RFC10073}} need
-to be taken into account.
+The security considerations in {{Section 9 of RFC10073}} apply to this
+document.
 
 Component keys of a composite key MUST NOT be reused in single-algorithm contexts or in other composite keys ({{Sections 3.1 and 9.3 of RFC10073}}).
 
-Traditional signature algorithms such as ECDSA, Ed25519, and Ed448 provide existential unforgeability under chosen-message attack (EUF-CMA), which is sufficient for TLS authentication. When used as the traditional component in a composite construction with ML-DSA, these algorithms contribute to defense-in-depth during the transition to post-quantum cryptography, maintaining TLS authentication security as long as at least one component algorithm remains secure.
+The traditional signature algorithms used in this document provide existential unforgeability under chosen-message attack (EUF-CMA), which is sufficient for TLS authentication.
 
 {{Section 1.3 of RFC10073}} states that Composite ML-DSA is NOT RECOMMENDED for applications where EUF-CMA has not been shown to be acceptable. TLS 1.3 server and client authentication requires only EUF-CMA security of the signature scheme. Each CertificateVerify signs a transcript unique to the connection, and the peer verifies that signature once, during the handshake. A second valid signature over an already signed transcript cannot authenticate any other TLS connection.
-
-Composite ML-DSA therefore need not be discontinued immediately once CRQCs arrive; deployments can migrate to pure post-quantum authentication in a planned, phased manner rather than as an emergency, as discussed in {{?I-D.ietf-uta-pqc-app}}.
 
 Continuing to accept traditional authentication once CRQCs are available exposes both peers. A client that accepts server authentication using a traditional certificate, or a server that accepts client authentication using a traditional certificate, remains vulnerable even if it also supports composite or post-quantum authentication. Once CRQCs are available, an attacker can derive the private key corresponding to the traditional public key in the peer's certificate and impersonate that peer. For example, an attacker can become an on-path attacker, such as by spoofing DNS responses, and authenticate using the compromised key. No certificate forgery is required. The same applies to any traditional signature in the certification path: an attacker that derives a CA's private key can issue certificates for any name, including for a server that has already migrated to a composite certificate if a traditional CA is still trusted by the client.
 
