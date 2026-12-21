@@ -35,7 +35,7 @@ author:
     name: John Gray
     org: Entrust Limited
     abbrev: Entrust
-    street: 2500 Solandt Road – Suite 100
+    street: 2500 Solandt Road - Suite 100
     city: Ottawa, Ontario
     country: Canada
     code: K2K 3G5
@@ -90,7 +90,7 @@ ML-DSA {{FIPS204}} is a post-quantum signature scheme standardised by NIST. It i
 
 This memo specifies how a composite ML-DSA can be negotiated for authentication in TLS 1.3 via the "signature_algorithms" and "signature_algorithms_cert" extensions. Hybrid signatures provide additional safety by ensuring protection even if vulnerabilities are discovered in one of the constituent algorithms. For deployments that cannot easily tweak configuration or effectively enable/disable algorithms, a composite signature combining PQC signature algorithm with a traditional signature algorithm offers the most viable solution.
 
-The rationale for this approach is based on the limitations of fallback strategies. For example, if a traditional signature system is compromised, reverting to a PQC signature algorithm would prevent attackers from forging new signatures that are no longer accepted. However, such a fallback process leaves systems exposed until the transition to the PQC signature algorithm is complete, which can be slow in many environments. In contrast, using hybrid signatures from the start mitigates this issue, offering robust protection and encouraging faster adoption of PQC.
+The rationale for this approach is based on the limitations of fallback strategies, in which a deployment switches to a PQC signature algorithm only after its traditional signature algorithm is compromised. The switch stops attackers from using forged traditional signatures, but leaves systems exposed until the transition to the PQC signature algorithm is complete, which can be slow in many environments. In contrast, using hybrid signatures from the start mitigates this issue, offering robust protection and encouraging faster adoption of PQC.
 
 Further, zero-day vulnerabilities, where an exploit is discovered and used before the vulnerability is publicly disclosed, highlights this risk. The time required to disclose such attacks and for organizations to reactively switch to alternative algorithms can leave systems critically exposed. By the time a secure fallback is implemented, attackers may have already caused irreparable damage. Adopting hybrid signatures preemptively helps mitigate this window of vulnerability, ensuring resilience even in the face of unforeseen threats.
 
@@ -104,7 +104,7 @@ This document is consistent with the terminology defined in {{RFC9794}}. It defi
 >      incorporates multiple component cryptographic elements of the same
 >      type in a multi-algorithm scheme.
 
-In this document, “composite ML-DSA” refers to a composite ML-DSA signature scheme as defined in {{RFC10073}}.
+In this document, "composite ML-DSA" refers to a composite ML-DSA signature scheme as defined in {{RFC10073}}.
 
 # ML-DSA SignatureSchemes
 
@@ -181,14 +181,14 @@ A peer that receives a CertificateVerify message indicating the use of the RSASS
 
 # Selection Criteria for Composite Signature Algorithms
 
-The composite signatures specified in the document are a restricted set of cryptographic pairs, chosen from the intersection of two sources:
+The composite signatures specified in this document are a restricted set of cryptographic pairs, chosen from the intersection of two sources:
 
 * The composite algorithm combinations defined in {{RFC10073}}, which specify both PQC and traditional signature algorithms.
 * The recommended traditional signature algorithms listed in TLS 1.3.
 
-By limiting algorithm combinations to those defined in both {{RFC10073}} and TLS 1.3, this specification ensures that each pair meets established security standards for composite signatures in a post-quantum context, as described in {{RFC10073}}.
+By limiting algorithm combinations to those defined in both {{RFC10073}} and TLS 1.3, this specification uses only traditional signature algorithms that are marked Recommended = "Y" for TLS 1.3.
 
-This conservative approach reduces the risk of selecting unsafe or incompatible configurations, promoting security by requiring only trusted and well-vetted pairs. Future updates to this specification may introduce additional algorithm pairs as standards evolve, subject to similar vetting and inclusion criteria.
+Future updates to this specification may introduce additional algorithm pairs as standards evolve, subject to the same inclusion criteria.
 
 {{Section 10.4 of RFC10073}} provides guidance for limiting the number of composite algorithms an implementation supports.
 
@@ -222,9 +222,11 @@ algorithm identifiers defined in {{RFC10073}}.
 # Operational Considerations
 
 Composite ML-DSA need not be discontinued immediately once
-Cryptographically Relevant Quantum Computers (CRQCs) arrive; deployments can migrate to pure post-quantum authentication
-in a planned, phased manner rather than as an emergency, as discussed
-in {{?I-D.ietf-uta-pqc-app}}.
+Cryptographically Relevant Quantum Computers (CRQCs) arrive, because it
+remains EUF-CMA secure as long as ML-DSA is EUF-CMA secure
+({{Section 9.2.1 of RFC10073}}). Deployments can migrate to pure
+post-quantum authentication in a planned, phased manner rather than as
+an emergency, as discussed in {{?I-D.ietf-uta-pqc-app}}.
 
 # Security Considerations
 
@@ -235,13 +237,13 @@ Component keys of a composite key MUST NOT be reused in single-algorithm context
 
 The traditional signature algorithms used in this document provide existential unforgeability under chosen-message attack (EUF-CMA), which is sufficient for TLS authentication.
 
-{{Section 1.3 of RFC10073}} states that Composite ML-DSA is NOT RECOMMENDED for applications where EUF-CMA has not been shown to be acceptable. TLS 1.3 server and client authentication requires only EUF-CMA security of the signature scheme. Each CertificateVerify signs a transcript unique to the connection, and the peer verifies that signature once, during the handshake. A second valid signature over an already signed transcript cannot authenticate any other TLS connection.
+Composite ML-DSA does not provide strong unforgeability under chosen-message attack (SUF-CMA) against quantum adversaries, and the composites that use ECDSA do not provide SUF-CMA even against classical adversaries ({{Section 9.2.2 of RFC10073}}). {{Section 1.3 of RFC10073}} states that Composite ML-DSA is NOT RECOMMENDED for applications where EUF-CMA has not been shown to be acceptable. TLS 1.3 server and client authentication requires only EUF-CMA security of the signature scheme. Each CertificateVerify signs a transcript unique to the connection, and the peer verifies that signature once, during the handshake. A second valid signature over an already signed transcript cannot authenticate any other TLS connection.
 
-Continuing to accept traditional authentication once CRQCs are available exposes both peers. A client that accepts server authentication using a traditional certificate, or a server that accepts client authentication using a traditional certificate, remains vulnerable even if it also supports composite or post-quantum authentication. Once CRQCs are available, an attacker can derive the private key corresponding to the traditional public key in the peer's certificate and impersonate that peer. For example, an attacker can become an on-path attacker, such as by spoofing DNS responses, and authenticate using the compromised key. No certificate forgery is required. The same applies to any traditional signature in the certification path: an attacker that derives a CA's private key can issue certificates for any name, including for a server that has already migrated to a composite certificate if a traditional CA is still trusted by the client.
+Continuing to accept traditional authentication once CRQCs are available, or once classical cryptanalysis breaks a traditional algorithm, exposes both peers. A client that accepts server authentication using a traditional certificate, or a server that accepts client authentication using a traditional certificate, remains vulnerable even if it also supports composite or post-quantum authentication. An attacker can then forge signatures for the traditional public key in the peer's certificate, for example by deriving the corresponding private key, and impersonate that peer. For example, an attacker can become an on-path attacker, such as by spoofing DNS responses, and authenticate using the compromised key. No certificate forgery is required. The same applies to any traditional signature in the certificate chain: an attacker that derives a CA's private key can issue certificates for any name, including for a server that has already migrated to a composite certificate if a traditional CA is still trusted by the client. Once a traditional algorithm is broken, by a CRQC or by classical cryptanalysis, a relying party needs to reject stand-alone signatures that use that algorithm, in CertificateVerify and in the certificate chain.
 
-While broader deployment of composite or post-quantum certificates will reduce this exposure, clients remain vulnerable unless stricter authentication continuity policies are enforced. A coordinated “flag day” in which all traditional-only certificates are simultaneously phased out is unlikely due to real-world deployment constraints. {{?I-D.sheffer-tls-pq-hsts}} addresses this deployment challenge by allowing a server to signal that clients require post-quantum authentication on subsequent connections, preventing fallback to traditional-only authentication.
+While broader deployment of composite or post-quantum certificates will reduce this exposure, clients remain vulnerable unless stricter authentication continuity policies are enforced. A coordinated "flag day" in which all traditional-only certificates are simultaneously phased out is unlikely due to real-world deployment constraints. {{?I-D.sheffer-tls-pq-hsts}} addresses this deployment challenge by allowing a server to signal that clients require post-quantum authentication on subsequent connections, preventing fallback to traditional-only authentication.
 
-The same concern applies in the other direction. A relying party that accepts both a composite ML-DSA scheme and the corresponding stand-alone ML-DSA scheme can be downgraded to stand-alone ML-DSA if ML-DSA is broken, defeating the composite's protection. This downgrade would be harmless only if ML-DSA were fully trusted on its own, but composite authentication is used precisely because it is not. Preventing downgrade is a matter of relying-party policy: not accepting stand-alone ML-DSA where the composite's protection is required.
+The same concern applies in the other direction. A relying party that accepts both a composite ML-DSA scheme and any stand-alone ML-DSA scheme, in CertificateVerify or anywhere in the certificate chain, can be downgraded to stand-alone ML-DSA if ML-DSA is broken, defeating the composite's protection. This downgrade would be harmless only if ML-DSA were fully trusted on its own, but composite authentication is used precisely because it is not. Preventing downgrade is a matter of relying-party policy: not accepting stand-alone ML-DSA where the composite's protection is required.
 
 ## Deprecation of a Traditional Component
 
@@ -292,19 +294,19 @@ IANA is requested to add a footnote indicating that the mldsa44_rsa2048_pkcs15_s
 
 While it might appear sufficient to allocate SignatureScheme code points for composite ML-DSA without a dedicated TLS specification, doing so would leave critical TLS-specific decisions unresolved and risk interoperability failures:
 
-- {{RFC10073}} defines a context string parameter for signing and verification without mandating an empty string for TLS use; implementations could make different choices, causing signature verification failures.
+- {{RFC10073}} defines a context string parameter for signing and verification but does not fix its value for TLS; implementations could make different choices, causing signature verification failures.
 - RSASSA-PKCS1-v1_5-based composite schemes must be restricted to the `signature_algorithms_cert` extension and must not appear in CertificateVerify messages; this restriction cannot be inferred from code point registration alone.
 - Composite ML-DSA must not be used in TLS 1.2.
-- The LAMPS draft defines a larger set of composite combinations; a TLS specification is needed to define the restricted subset compatible with TLS 1.3.
+- {{RFC10073}} defines a larger set of composite combinations; a TLS specification is needed to define the restricted subset compatible with TLS 1.3.
 
 # Implementation Complexity Considerations (to be removed before publication)
 {:numbered="false"}
 
-A concern has been raised that composite signatures introduce significant API complexity for TLS implementations. This concern does not apply at the TLS layer. From the TLS perspective, a composite key is treated as a single opaque key — identical in handling to any other signature algorithm. The internal decomposition of a composite key into its ML-DSA and traditional component keys is entirely the responsibility of the underlying cryptographic library, not of the TLS implementation. A TLS implementation that supports composite ML-DSA need only handle the negotiated code points and invoke the crypto engine accordingly; the composite construction is invisible above that boundary.
+A concern has been raised that composite signatures introduce significant API complexity for TLS implementations. This concern does not apply at the TLS layer. From the TLS perspective, a composite key is treated as a single opaque key, identical in handling to any other signature algorithm. The internal decomposition of a composite key into its ML-DSA and traditional component keys is entirely the responsibility of the underlying cryptographic library, not of the TLS implementation. A TLS implementation that supports composite ML-DSA need only handle the negotiated code points and invoke the crypto engine accordingly; the composite construction is invisible above that boundary.
 
-Furthermore, the cryptographic library implementing composite ML-DSA can be shared across multiple protocol stacks — including IPsec, JOSE, SSH, and others — meaning the implementation effort is incurred once and benefits multiple protocols. This makes the effective per-protocol cost of supporting composite ML-DSA minimal.
+Furthermore, the cryptographic library implementing composite ML-DSA can be shared across multiple protocol stacks, including IPsec, JOSE, SSH, and others, meaning the implementation effort is incurred once and benefits multiple protocols. This makes the effective per-protocol cost of supporting composite ML-DSA minimal.
 
 # Acknowledgments
 {:numbered="false"}
 
-Thanks to Bas Westerbaan, Alicja Kario, Ilari Liusvaara, Dan Wing, Yaron Sheffer, Samuel Lee, Eric Rescorla, Sean Turner, Martin Thomson, John Mattsson, Viktor Dukhovni, Muhammad Usama Sardar, Simon Josefsson, and Thomas Bellebaum for the discussion and comments.
+Thanks to Bas Westerbaan, Alicja Kario, Ilari Liusvaara, Dan Wing, Yaron Sheffer, Samuel Lee, Eric Rescorla, Sean Turner, Martin Thomson, John Mattsson, Viktor Dukhovni, Muhammad Usama Sardar, Simon Josefsson, Thomas Bellebaum, Guilin Wang, Valery Smyslov, Chase Abbott, and Michael P1 for the discussion and comments.
